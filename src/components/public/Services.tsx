@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { Phone } from 'lucide-react'
 import { useBusiness, useBusinessIdentity } from '@/hooks/useBusiness'
 import { useBookingIntent } from '@/hooks/useBookingIntent'
@@ -88,9 +89,10 @@ function Court({ lessons }: { lessons: Service[] }) {
 function Lesson({ service: s, place }: { service: Service; place: (typeof PLACES)[number] }) {
   const { requestBooking } = useBookingIntent()
   const price = formatFee(s.price)
+  const letters = Math.max(1, ...s.name.split(/[\s-]+/).map((word) => word.length))
   return (
     <li className={`court-cell has-lesson ${place}`}>
-      <h3 className={`lesson-name ${s.name.length > 24 ? 'is-long' : ''}`}>
+      <h3 className={`lesson-name ${s.name.length > 24 ? 'is-long' : ''}`} style={{ '--letters': letters } as CSSProperties}>
         <ServiceName name={s.name} />
       </h3>
       {s.description && <p className="lesson-text">{s.description}</p>}

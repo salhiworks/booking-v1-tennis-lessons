@@ -564,7 +564,7 @@ export function Booking() {
                   <Summary service={service} day={day} slot={slot} price={price} />
                 )}
                 {businessPhone && (
-                  <p className="mt-4 px-1 text-[15px] text-ink-muted">
+                  <p className="mt-4 text-[16px] text-ink-muted">
                     Prefer to arrange it by phone?{' '}
                     <a href={telHref(businessPhone)} className="tnum link inline-flex min-h-[44px] items-center">
                       Call {businessPhone}

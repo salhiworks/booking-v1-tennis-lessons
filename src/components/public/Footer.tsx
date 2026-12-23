@@ -34,23 +34,23 @@ export function Footer() {
               {email}
             </a>
           )}
-          <p className="footer-end">
-            © {new Date().getFullYear()} {name || SITE.fallbackName}
-          </p>
         </div>
-        <div className="footer-box">
-          <ul>
+        <div className="footer-box footer-right">
+          <ul className="footer-hours">
             {groups.map((g) => (
-              <li key={g.label} className="flex flex-wrap justify-between gap-x-6 py-1.5">
+              <li key={g.label}>
                 <span>{g.label}</span> <span className="tnum">{g.hours}</span>
               </li>
             ))}
           </ul>
-          <p className="footer-end">
-            <Link to="/admin" className="-my-2.5 inline-flex min-h-[44px] items-center underline-offset-4 hover:underline">
-              Owner sign-in
-            </Link>
-          </p>
+        </div>
+        <p className="footer-end">
+          © {new Date().getFullYear()} {name || SITE.fallbackName}
+        </p>
+        <div className="footer-end footer-right">
+          <Link to="/admin" className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline">
+            Owner sign-in
+          </Link>
         </div>
       </div>
     </footer>

@@ -18,8 +18,8 @@
   --focus: 181 80 43; /* #B5502B */
   --line: 220 211 203; /* #DCD3CB */
   --control: 138 128 120; /* #8A8078 */
-  --court: 188 90 52; /* #BC5A34, the clay surface; white text on it is 4.5:1 */
-  --court-dark: 163 74 40; /* #A34A28, the clay under the pointer */
+  --court: 194 85 31; /* #C2551F, the clay surface; white text on it is 4.5:1 */
+  --court-dark: 166 70 23; /* #A64617, the clay under the pointer */
   --board: 34 32 29; /* #22201D, the scoreboard */
 }
 html.dash {
@@ -195,8 +195,10 @@ html.dash {
 
   .has-lesson { transition: background-color 150ms; }
   .has-lesson:hover, .has-lesson:focus-within { @apply bg-court-dark; }
-  .lesson-name { font-size: 1.7rem; line-height: 1; overflow-wrap: break-word; }
-  .lesson-name.is-long { font-size: 1.45rem; }
+  /* --size is the size the design asks for, --room the width inside the box, --letters the longest word of the
+     name: a long word makes its own name smaller, so it never breaks in the middle. */
+  .lesson-name { --size: 1.7rem; --room: calc(50cqw - 2rem); font-size: max(1rem, min(var(--size), calc(var(--room) / (var(--letters) * 0.49)))); line-height: 1; overflow-wrap: break-word; }
+  .lesson-name.is-long { --size: 1.45rem; }
   .lesson-text { margin-top: 0.5rem; font-size: 16px; line-height: 1.38; }
   .lesson-foot { margin-top: auto; padding-top: 0.9rem; }
   .lesson-facts { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.6rem; }
@@ -205,13 +207,13 @@ html.dash {
   .lesson-book { margin-top: 0.6rem; width: 100%; font-size: 16px; }
   /* The whole box books the lesson, not only the button. */
   .lesson-book::after { content: ''; position: absolute; inset: 0; }
-  .back-a .lesson-name, .back-b .lesson-name { font-size: 2.9rem; line-height: 0.94; }
-  .back-a .lesson-name.is-long, .back-b .lesson-name.is-long { font-size: 2.1rem; }
+  .back-a .lesson-name, .back-b .lesson-name { --size: 2.9rem; --room: calc(100cqw - 2.7rem); line-height: 0.94; }
+  .back-a .lesson-name.is-long, .back-b .lesson-name.is-long { --size: 2.1rem; }
   .back-a .lesson-text, .back-b .lesson-text { max-width: 24rem; font-size: 17px; line-height: 1.42; }
-  .back-a .lesson-foot, .back-b .lesson-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-  .back-a .lesson-facts, .back-b .lesson-facts { justify-content: flex-start; }
+  .back-a .lesson-foot, .back-b .lesson-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; }
+  .back-a .lesson-facts, .back-b .lesson-facts { flex: 999 1 auto; width: min-content; justify-content: flex-start; }
   .back-a .lesson-price, .back-b .lesson-price { font-size: 2.5rem; }
-  .back-a .lesson-book, .back-b .lesson-book { margin-top: 0; width: auto; min-width: 7.5rem; }
+  .back-a .lesson-book, .back-b .lesson-book { flex: 1 0 7.5rem; margin-top: 0; width: auto; }
 
   /* Tablets: the whole court with its doubles alleys, still upright. */
   @media (min-width: 640px) and (max-width: 1199.98px) {
@@ -231,9 +233,9 @@ html.dash {
     .court-cell { padding: 1.25rem; }
     .court-net { margin-inline: -1.4rem; }
     .court.is-half > .court-net { margin-inline: -1.4rem; }
-    .lesson-name { font-size: 2rem; }
+    .lesson-name { --size: 2rem; --room: calc(13.5 * var(--ft) - 2.8rem); }
     .lesson-price { font-size: 2.25rem; }
-    .back-a .lesson-name, .back-b .lesson-name { font-size: 3.5rem; }
+    .back-a .lesson-name, .back-b .lesson-name { --size: 3.5rem; --room: calc(27 * var(--ft) - 2.8rem); }
   }
   @media (min-width: 1024px) and (max-width: 1199.98px) {
     .court-section { display: grid; grid-template-columns: minmax(0, 1fr) 34rem; column-gap: 3rem; }
@@ -243,7 +245,8 @@ html.dash {
 
   /* Desktops: the court lies on its side, 78 feet across. */
   @media (min-width: 1200px) {
-    .court-head { grid-template-columns: minmax(0, 1fr) 27rem; align-items: end; gap: 3rem; }
+    .court-head { grid-template-columns: auto minmax(0, 27rem); align-items: end; justify-content: space-between; gap: 3rem; }
+    .court-head h2 { white-space: nowrap; }
     .court-stack { @apply mt-14; }
     .court, .court.is-half {
       --ft: calc(100cqw / 78);
@@ -267,16 +270,17 @@ html.dash {
     .back-a::before, .back-b::before { left: auto; top: calc(50% - 1.5px); bottom: auto; width: 12px; height: 3px; }
     .back-a::before { left: 0; }
     .back-b::before { right: 0; }
-    .lesson-name { font-size: 2rem; }
-    .lesson-name.is-long { font-size: 1.6rem; }
+    .lesson-name { --size: 2rem; --room: calc(21 * var(--ft) - 2.8rem); }
+    .lesson-name.is-long { --size: 1.6rem; }
     .lesson-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
     .lesson-facts { justify-content: flex-start; }
     .lesson-price { font-size: 2.25rem; }
     .lesson-book { margin-top: 0; width: auto; min-width: 6rem; }
-    .back-a .lesson-name, .back-b .lesson-name { font-size: calc(4.1 * var(--ft)); }
-    .back-a .lesson-name.is-long, .back-b .lesson-name.is-long { font-size: calc(2.7 * var(--ft)); }
+    .back-a .lesson-name, .back-b .lesson-name { --size: calc(4.1 * var(--ft)); --room: calc(18 * var(--ft) - 3.2rem); }
+    .back-a .lesson-name.is-long, .back-b .lesson-name.is-long { --size: calc(2.7 * var(--ft)); }
     .back-a .lesson-text, .back-b .lesson-text { margin-top: 0.9rem; font-size: 18px; }
     .back-a .lesson-foot, .back-b .lesson-foot { display: block; }
+    .back-a .lesson-facts, .back-b .lesson-facts { width: auto; }
     .back-a .lesson-price, .back-b .lesson-price { font-size: 3.25rem; }
     .back-a .lesson-book, .back-b .lesson-book { margin-top: 0.9rem; width: 100%; height: 52px; }
   }
@@ -393,16 +397,18 @@ html.dash {
      The service line across the page, and the centre line from it down to the bottom edge: the mark, full size. */
   .footer-name { @apply font-display font-extrabold text-balance; padding-block: 3.5rem 2rem; font-size: clamp(2.9rem, 8.6vw, 6.5rem); line-height: 0.95; overflow-wrap: break-word; }
   .footer-line { height: 3px; background: #fff; }
-  .footer-box { display: flex; flex-direction: column; padding-block: 1.5rem; font-size: 17px; }
+  .footer-box { padding-block: 1.25rem; font-size: 17px; }
   .footer-box + .footer-box { border-top: 3px solid #fff; }
   .footer-link { @apply flex min-h-[44px] items-center underline-offset-4 hover:underline; }
-  .footer-end { margin-top: auto; padding-top: 1.5rem; font-size: 15px; }
+  .footer-hours li { @apply flex min-h-[44px] flex-wrap items-center justify-between gap-x-6; }
+  .footer-end { padding-block: 0.5rem 1.25rem; font-size: 15px; }
   @media (min-width: 768px) {
     .footer-name { padding-block: 6rem 2.5rem; }
     .footer-boxes { display: grid; grid-template-columns: 1fr 1fr; }
-    .footer-box { padding-block: 1.75rem 1.5rem; padding-right: 2.5rem; }
-    .footer-box + .footer-box { border-top: 0; border-left: 3px solid #fff; padding-left: 2.5rem; padding-right: 0; }
-    .footer-end { padding-top: 4rem; }
+    .footer-box { padding-block: 1.5rem 3rem; padding-right: 2.5rem; }
+    .footer-box + .footer-box { border-top: 0; }
+    .footer-end { display: flex; min-height: 44px; align-items: center; padding-block: 0 1.25rem; }
+    .footer-right { border-left: 3px solid #fff; padding-left: 2.5rem; padding-right: 0; }
   }
 }
 
