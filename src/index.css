@@ -1,0 +1,390 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colour tokens, as RGB numbers so Tailwind can add opacity. */
+:root {
+  --page: 255 255 255; /* #FFFFFF */
+  --paper: 255 255 255; /* #FFFFFF */
+  --band: 247 233 224; /* #F7E9E0 */
+  --ink: 34 32 29; /* #22201D */
+  --ink-muted: 100 92 85; /* #645C55 */
+  --ink-soft: 116 107 100; /* #746B64 */
+  --primary: 181 80 43; /* #B5502B */
+  --primary-dark: 143 61 31; /* #8F3D1F */
+  --primary-tint: 250 231 221; /* #FAE7DD */
+  --on-primary: 255 255 255; /* #FFFFFF */
+  --link: 143 61 31; /* #8F3D1F */
+  --focus: 181 80 43; /* #B5502B */
+  --line: 220 211 203; /* #DCD3CB */
+  --control: 138 128 120; /* #8A8078 */
+  --court: 188 90 52; /* #BC5A34, the clay surface; white text on it is 4.5:1 */
+  --court-dark: 163 74 40; /* #A34A28, the clay under the pointer */
+  --board: 34 32 29; /* #22201D, the scoreboard */
+}
+html.dash {
+  --page: 255 255 255; /* #FFFFFF */
+  --paper: 255 255 255; /* #FFFFFF */
+  --band: 247 233 224; /* #F7E9E0 */
+  --ink: 34 32 29; /* #22201D */
+  --ink-muted: 100 92 85; /* #645C55 */
+  --ink-soft: 116 107 100; /* #746B64 */
+  --primary: 181 80 43; /* #B5502B */
+  --primary-dark: 143 61 31; /* #8F3D1F */
+  --primary-tint: 250 231 221; /* #FAE7DD */
+  --on-primary: 255 255 255; /* #FFFFFF */
+  --link: 143 61 31; /* #8F3D1F */
+  --focus: 181 80 43; /* #B5502B */
+  --line: 220 211 203; /* #DCD3CB */
+  --control: 138 128 120; /* #8A8078 */
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display font-extrabold text-ink;
+    line-height: 1.04;
+  }
+  /* One clear focus style everywhere, never removed without a replacement. */
+  :focus-visible {
+    outline: 3px solid rgb(var(--focus));
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(var(--primary-tint));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-12; }
+  .caps { @apply text-[13px] font-semibold; }
+
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 px-5 font-sans text-[15px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-primary { @apply btn bg-primary text-on-primary hover:bg-primary-dark; }
+  .btn-secondary { @apply btn border border-control bg-paper text-ink hover:border-ink; }
+  .btn-quiet { @apply btn px-3 text-link hover:bg-primary-tint; }
+  .btn-danger { @apply btn bg-danger text-white hover:bg-[#8a1f1f]; }
+  .link { @apply font-semibold text-link underline decoration-primary underline-offset-4; }
+
+  .field-label { @apply mb-1.5 block text-[15px] font-semibold text-ink; }
+  .field-hint { @apply mt-1.5 text-[14px] leading-snug text-ink-muted; }
+  .field-error { @apply mt-1.5 text-[14px] font-semibold leading-snug text-danger; }
+  .input { @apply block min-h-[44px] w-full scroll-mb-4 scroll-mt-[6.75rem] border border-control bg-paper px-3.5 py-2.5 text-[16px] text-ink placeholder:text-ink-soft transition-colors focus:border-focus focus-visible:outline-offset-0; }
+  .input[aria-invalid='true'] { @apply border-danger; }
+
+  .panel { @apply border border-line bg-paper; }
+  .skeleton { @apply animate-pulse bg-band; }
+
+  .btn-big { @apply h-[56px] px-8 text-[18px]; }
+  .title-xl { font-size: clamp(3.25rem, 15cqw, 6rem); font-size: clamp(3.25rem, 8.6vw, 6.5rem); line-height: 0.95; }
+
+  /* ---------- First screen ----------
+     --line-x is where the headline's "T" has its stem; --photo-line is where the sideline is in the photo
+     (0 = left edge, 1 = right edge). The photo is scaled and moved so that the two always meet. */
+  .hero { container-type: inline-size; }
+  .hero-in {
+    --edge: 1rem;
+    --h1: calc((100cqw - 2 * var(--edge)) / 5.6);
+    --line-x: calc(var(--edge) + 0.19 * var(--h1));
+    --photo-line: 0.121;
+    --photo-w: max(calc((100cqw - var(--line-x)) / (1 - var(--photo-line))), calc(var(--line-x) / var(--photo-line)));
+    --gap: 1.75rem;
+  }
+  .hero-photo { @apply relative overflow-hidden bg-court; height: clamp(15rem, 38vh, 19.5rem); }
+  .hero-photo img {
+    position: absolute;
+    max-width: none;
+    height: auto;
+    width: var(--photo-w);
+    left: calc(var(--line-x) - var(--photo-line) * var(--photo-w));
+    top: 0;
+  }
+  .hero-copy { position: relative; padding-top: var(--gap); padding-bottom: 3.5rem; }
+  /* The sideline crosses from the photo to the letter: white on clay, then clay on white. */
+  .hero-copy::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(var(--edge) + 0.19 * var(--h1) - 0.002 * var(--photo-w));
+    width: calc(0.004 * var(--photo-w));
+    height: calc(var(--gap) + 0.05 * var(--h1));
+    background: rgb(var(--primary));
+  }
+  .hero-title { font-size: var(--h1); line-height: 0.92; white-space: nowrap; }
+  .hero-side { @apply mt-6 max-w-[34rem]; }
+  @media (min-width: 640px) {
+    .hero-in { --edge: 1.5rem; --h1: min(calc((100cqw - 2 * var(--edge)) / 5.6), 8.5rem); }
+    .hero-photo { height: clamp(20rem, 42vh, 27rem); }
+  }
+  @media (min-width: 1024px) {
+    .hero-in {
+      --edge: max(3rem, calc((100cqw - 84rem) / 2 + 3rem));
+      --h1: calc((100cqw - 2 * var(--edge) - 24rem) / 5.6);
+      --photo-line: 0.2225;
+      --gap: 2.25rem;
+    }
+    .hero-photo { height: clamp(18rem, 47vh, 36rem); }
+    .hero-photo img { top: calc(-0.03 * var(--photo-w)); }
+    .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; column-gap: 3rem; padding-bottom: 6rem; }
+    .hero-side { margin-top: 0.6rem; }
+  }
+
+  /* ---------- Clay sections ---------- */
+  .on-court {
+    --ink: 255 255 255;
+    --ink-muted: 255 255 255;
+    --link: 255 255 255;
+    --focus: 255 255 255;
+    background: rgb(var(--court));
+    color: #fff;
+  }
+  .btn-court { @apply btn bg-white hover:bg-[#F7E9E0]; color: rgb(var(--board)); }
+
+  /* ---------- The court ----------
+     --ft is one foot. The white of the lines is the grid's own background, showing through 3px gaps, so every
+     line stays joined when a box grows. */
+  .court-section { @apply pb-24 pt-16 lg:pb-32 lg:pt-24; }
+  .court-head { @apply grid gap-5; }
+  .court-stack { @apply mt-10 grid gap-16 lg:gap-24; }
+  .court-frame { container-type: inline-size; }
+  .court {
+    --ft: calc(100cqw / 27);
+    display: grid;
+    gap: 3px;
+    border: 3px solid #fff;
+    background: #fff;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(calc(18 * var(--ft)), auto) minmax(calc(21 * var(--ft)), auto) minmax(calc(21 * var(--ft)), auto) minmax(calc(18 * var(--ft)), auto);
+  }
+  .court-cell { @apply relative flex min-w-0 flex-col bg-court; padding: 0.95rem 0.85rem 0.9rem; }
+  .back-a { grid-area: 1 / 1 / 2 / 3; padding: 1.4rem 1.1rem 1.1rem; }
+  .box-1 { grid-area: 2 / 1; }
+  .box-2 { grid-area: 2 / 2; }
+  .box-3 { grid-area: 3 / 1; }
+  .box-4 { grid-area: 3 / 2; }
+  .back-b { grid-area: 4 / 1 / 5 / 3; padding: 1.1rem 1.1rem 1.4rem; }
+  .alley-a, .alley-b { display: none; }
+  .court.is-half { grid-template-rows: minmax(calc(18 * var(--ft)), auto) minmax(calc(21 * var(--ft)), auto); }
+  .court.is-half > .box-3, .court.is-half > .box-4, .court.is-half > .back-b { display: none; }
+  /* The net from above: a white tape past both sidelines, and its shadow on the clay. */
+  .court-net { position: relative; z-index: 1; pointer-events: none; grid-area: 3 / 1 / 4 / -1; align-self: start; height: 5px; margin: -4px -0.6rem 0; background: #fff; }
+  .court-net::after { content: ''; position: absolute; left: 0.6rem; right: -0.4rem; top: 5px; height: 7px; background: rgb(60 20 5 / 0.28); clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 100%, 0.6rem 100%); }
+  .court.is-half > .court-net { grid-area: 2 / 1 / 3 / -1; align-self: end; margin: 0 -0.6rem -4px; }
+  /* The centre mark on each baseline. */
+  .back-a::before, .back-b::before { content: ''; position: absolute; left: calc(50% - 1.5px); width: 3px; height: 10px; background: #fff; }
+  .back-a::before { top: 0; }
+  .back-b::before { bottom: 0; }
+
+  .has-lesson { transition: background-color 150ms; }
+  .has-lesson:hover, .has-lesson:focus-within { @apply bg-court-dark; }
+  .lesson-name { font-size: 1.7rem; line-height: 1; overflow-wrap: break-word; }
+  .lesson-name.is-long { font-size: 1.45rem; }
+  .lesson-text { margin-top: 0.5rem; font-size: 16px; line-height: 1.38; }
+  .lesson-foot { margin-top: auto; padding-top: 0.9rem; }
+  .lesson-facts { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.6rem; }
+  .lesson-price { @apply font-display font-extrabold; font-size: 1.9rem; line-height: 1; }
+  .lesson-min { font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .lesson-book { margin-top: 0.6rem; width: 100%; font-size: 16px; }
+  /* The whole box books the lesson, not only the button. */
+  .lesson-book::after { content: ''; position: absolute; inset: 0; }
+  .back-a .lesson-name, .back-b .lesson-name { font-size: 2.9rem; line-height: 0.94; }
+  .back-a .lesson-name.is-long, .back-b .lesson-name.is-long { font-size: 2.1rem; }
+  .back-a .lesson-text, .back-b .lesson-text { max-width: 24rem; font-size: 17px; line-height: 1.42; }
+  .back-a .lesson-foot, .back-b .lesson-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .back-a .lesson-facts, .back-b .lesson-facts { justify-content: flex-start; }
+  .back-a .lesson-price, .back-b .lesson-price { font-size: 2.5rem; }
+  .back-a .lesson-book, .back-b .lesson-book { margin-top: 0; width: auto; min-width: 7.5rem; }
+
+  /* Tablets: the whole court with its doubles alleys, still upright. */
+  @media (min-width: 640px) and (max-width: 1199.98px) {
+    .court-stack { max-width: 38rem; }
+    .court { --ft: calc(100cqw / 36); grid-template-columns: minmax(0, 4.5fr) minmax(0, 13.5fr) minmax(0, 13.5fr) minmax(0, 4.5fr); }
+    .back-a { grid-area: 1 / 2 / 2 / 4; }
+    .box-1 { grid-area: 2 / 2; }
+    .box-2 { grid-area: 2 / 3; }
+    .box-3 { grid-area: 3 / 2; }
+    .box-4 { grid-area: 3 / 3; }
+    .back-b { grid-area: 4 / 2 / 5 / 4; }
+    .alley-a, .alley-b { display: block; }
+    .alley-a { grid-area: 1 / 1 / 5 / 2; }
+    .alley-b { grid-area: 1 / 4 / 5 / 5; }
+    .court.is-half > .alley-a { grid-area: 1 / 1 / 3 / 2; }
+    .court.is-half > .alley-b { grid-area: 1 / 4 / 3 / 5; }
+    .court-cell { padding: 1.25rem; }
+    .court-net { margin-inline: -1.4rem; }
+    .court.is-half > .court-net { margin-inline: -1.4rem; }
+    .lesson-name { font-size: 2rem; }
+    .lesson-price { font-size: 2.25rem; }
+    .back-a .lesson-name, .back-b .lesson-name { font-size: 3.5rem; }
+  }
+  @media (min-width: 1024px) and (max-width: 1199.98px) {
+    .court-section { display: grid; grid-template-columns: minmax(0, 1fr) 34rem; column-gap: 3rem; }
+    .court-head { position: sticky; top: 7rem; align-self: start; }
+    .court-stack { margin-top: 0; }
+  }
+
+  /* Desktops: the court lies on its side, 78 feet across. */
+  @media (min-width: 1200px) {
+    .court-head { grid-template-columns: minmax(0, 1fr) 27rem; align-items: end; gap: 3rem; }
+    .court-stack { @apply mt-14; }
+    .court, .court.is-half {
+      --ft: calc(100cqw / 78);
+      grid-template-columns: minmax(0, 18fr) minmax(0, 21fr) minmax(0, 21fr) minmax(0, 18fr);
+      grid-template-rows: calc(4.5 * var(--ft)) minmax(calc(13.5 * var(--ft)), 1fr) minmax(calc(13.5 * var(--ft)), 1fr) calc(4.5 * var(--ft));
+    }
+    .court.is-half > .box-3, .court.is-half > .box-4, .court.is-half > .back-b { display: flex; }
+    .back-a { grid-area: 2 / 1 / 4 / 2; }
+    .box-1 { grid-area: 2 / 2; }
+    .box-2 { grid-area: 3 / 2; }
+    .box-3 { grid-area: 2 / 3; }
+    .box-4 { grid-area: 3 / 3; }
+    .back-b { grid-area: 2 / 4 / 4 / 5; }
+    .alley-a, .alley-b { display: block; padding: 0; }
+    .alley-a, .court.is-half > .alley-a { grid-area: 1 / 1 / 2 / 5; }
+    .alley-b, .court.is-half > .alley-b { grid-area: 4 / 1 / 5 / 5; }
+    .court-cell { padding: 1.15rem 1.25rem 1.25rem; }
+    .back-a, .back-b { padding: 1.4rem 1.5rem 1.5rem; }
+    .court-net, .court.is-half > .court-net { grid-area: 1 / 3 / 5 / 4; align-self: stretch; justify-self: start; width: 5px; height: auto; margin: -2rem 0 -2rem -4px; }
+    .court-net::after { left: 5px; right: auto; top: 2rem; bottom: -0.6rem; width: 9px; height: auto; clip-path: polygon(0 0, 100% 0.9rem, 100% 100%, 0 calc(100% - 0.9rem)); }
+    .back-a::before, .back-b::before { left: auto; top: calc(50% - 1.5px); bottom: auto; width: 12px; height: 3px; }
+    .back-a::before { left: 0; }
+    .back-b::before { right: 0; }
+    .lesson-name { font-size: 2rem; }
+    .lesson-name.is-long { font-size: 1.6rem; }
+    .lesson-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .lesson-facts { justify-content: flex-start; }
+    .lesson-price { font-size: 2.25rem; }
+    .lesson-book { margin-top: 0; width: auto; min-width: 6rem; }
+    .back-a .lesson-name, .back-b .lesson-name { font-size: calc(4.1 * var(--ft)); }
+    .back-a .lesson-name.is-long, .back-b .lesson-name.is-long { font-size: calc(2.7 * var(--ft)); }
+    .back-a .lesson-text, .back-b .lesson-text { margin-top: 0.9rem; font-size: 18px; }
+    .back-a .lesson-foot, .back-b .lesson-foot { display: block; }
+    .back-a .lesson-price, .back-b .lesson-price { font-size: 3.25rem; }
+    .back-a .lesson-book, .back-b .lesson-book { margin-top: 0.9rem; width: 100%; height: 52px; }
+  }
+
+  /* ---------- Your first lesson ---------- */
+  .first { @apply pb-20 pt-16 lg:pb-28 lg:pt-28; }
+  .first-title { max-width: 6em; }
+  .first-photo { @apply mt-8 h-auto w-full bg-court; aspect-ratio: 1100 / 685; object-fit: cover; }
+  .baseline { position: relative; border-left: 6px solid rgb(var(--primary)); padding: 2rem 0 0.25rem; }
+  .baseline-step { position: relative; padding: 0 0 1.75rem 1.75rem; }
+  .baseline-step::before { content: ''; position: absolute; left: 0; top: 0.65rem; width: 1rem; height: 6px; background: rgb(var(--primary)); }
+  .first-note { @apply mt-6 text-[17px] text-ink-muted; }
+  @media (min-width: 640px) {
+    .baseline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; border-left: 0; border-top: 6px solid rgb(var(--primary)); padding: 0; }
+    .baseline-step { padding: 2.1rem 0 0; }
+    .baseline-step::before { top: 0; width: 6px; height: 1.1rem; }
+    .first-note { @apply mt-10; }
+  }
+  @media (min-width: 1024px) {
+    .first-top { display: grid; grid-template-columns: minmax(0, 1fr) 62%; align-items: end; }
+    .first-title { padding-bottom: 2.5rem; }
+    .first-photo { margin-top: 0; }
+  }
+
+  /* ---------- Hours and location ---------- */
+  .location-grid { @apply grid gap-10 py-16 lg:py-28; }
+  .board { @apply w-full border-collapse; background: rgb(var(--board)); color: #fff; }
+  .board th, .board td { @apply text-left align-baseline font-normal; padding: 0.7rem 0; }
+  .board th:first-child { padding-left: 1rem; }
+  .board td:last-child, .board thead th:last-child { padding-right: 1rem; }
+  .board td, .board thead th:not(:first-child) { text-align: right; }
+  .board thead th { font-size: 15px; font-weight: 500; color: #D8CFC7; padding-top: 1rem; padding-bottom: 0.6rem; }
+  .board tbody tr { border-top: 1px solid rgb(255 255 255 / 0.2); }
+  .board tbody tr.is-today { background: rgb(var(--court)); border-top-color: transparent; }
+  .board tbody tr.is-today + tr { border-top-color: transparent; }
+  .board-day { @apply font-display font-extrabold; font-size: 1.5rem; line-height: 1.1; }
+  .board-today { margin-left: 0.6rem; font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .board-num { @apply font-display font-extrabold; font-size: 1.85rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .board-ampm { font-size: 14px; font-weight: 600; }
+  .board-closed { font-size: 17px; font-weight: 500; color: #D8CFC7; }
+  .is-today .board-closed { color: #fff; }
+  .location-photo { @apply hidden h-auto w-full bg-court; object-fit: cover; }
+  .location-address { @apply font-display text-[30px] font-extrabold leading-[1.05] text-balance; overflow-wrap: break-word; }
+  @media (min-width: 640px) {
+    .board th:first-child { padding-left: 1.75rem; }
+    .board td:last-child, .board thead th:last-child { padding-right: 1.75rem; }
+    .board th, .board td { padding-block: 0.85rem; }
+    .board-day { font-size: 2rem; }
+    .board-num { font-size: 2.6rem; }
+    .board-ampm { font-size: 16px; }
+    .location-side { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: end; }
+    .location-photo { display: block; }
+  }
+  @media (min-width: 1024px) {
+    .location-grid { grid-template-columns: minmax(0, 1fr) 22rem; column-gap: 4rem; row-gap: 3.5rem; }
+    .location-title { grid-column: 1 / -1; }
+    .location-side { display: flex; flex-direction: column; gap: 1.75rem; align-items: stretch; }
+    .location-address { font-size: 34px; }
+  }
+
+  /* ---------- The booking flow ---------- */
+  .bk-section { background: rgb(var(--page)); }
+  .bk-pad { @apply py-16 lg:py-28; }
+  .bk-title { font-size: clamp(3.25rem, 8.6vw, 6.5rem); line-height: 0.95; }
+  .bk-intro { @apply mt-5 text-[18px] text-ink-muted; }
+  .bk-card { @apply border-[3px] border-ink bg-paper p-4 sm:p-8; }
+  .bk-steps { @apply -mx-4 -mt-4 mb-7 grid grid-cols-3 border-b-[3px] border-ink sm:-mx-8 sm:-mt-8 sm:mb-8; }
+  .bk-step + .bk-step { @apply border-l-[3px] border-ink; }
+  .bk-step.is-current { @apply bg-primary-tint; }
+  .bk-step-in { @apply flex min-h-[60px] flex-row items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5; }
+  .bk-step-no { @apply flex h-7 w-5 shrink-0 items-center justify-start font-display text-[26px] font-extrabold leading-none text-ink-muted; }
+  .bk-step.is-current .bk-step-no { @apply text-primary; }
+  .bk-step-no.is-done { @apply text-ok-ink; }
+  .bk-step-title { @apply text-[32px] sm:text-[38px]; }
+  .bk-choices { @apply mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2; }
+  .bk-choice { @apply grid min-h-[92px] grid-cols-[minmax(0,1fr)_auto] items-start gap-3 border border-control bg-paper p-4 text-left transition-colors duration-150 hover:border-focus hover:bg-primary-tint; }
+  .bk-choice > :first-child { display: none; }
+  .bk-choice-name { @apply font-display text-[24px] font-extrabold leading-[1.05]; }
+  .bk-radio { @apply mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-control bg-paper; }
+  .bk-radio.is-on { @apply border-focus; }
+  .bk-radio.is-on::after { content: ''; @apply h-3 w-3 rounded-full bg-focus; }
+  .bk-day { @apply flex min-h-[84px] w-[68px] shrink-0 snap-start flex-col items-center justify-center border border-control bg-paper text-center text-ink transition-colors duration-150 hover:border-focus; }
+  .bk-day.is-full { @apply cursor-not-allowed border-dashed border-line bg-transparent text-ink-soft; }
+  .bk-time { @apply min-h-[50px] whitespace-nowrap border border-control bg-paper px-0.5 text-[14px] text-ink transition-colors duration-150 hover:border-focus min-[360px]:px-1 min-[360px]:text-[16px]; }
+  .bk-choice.is-selected, .bk-day.is-selected, .bk-time.is-selected {
+    @apply border-focus bg-primary-tint text-ink;
+    box-shadow: inset 0 0 0 1px rgb(var(--focus));
+  }
+  .bk-ok { @apply flex h-14 w-14 items-center justify-center bg-ok-soft text-ok-ink; }
+  .bk-receipt { @apply mt-7 grid grid-cols-1 gap-x-8 gap-y-4 border-y-[3px] border-ink py-6 sm:grid-cols-2; }
+  /* The summary is a small scoreboard: its own dark surface, so the text tokens are switched here. */
+  .bk-summary { --ink: 255 255 255; --ink-muted: 216 207 199; --line: 78 73 68; background: rgb(var(--board)); color: #fff; }
+  .bk-summary-head { @apply px-5 pb-3 pt-4 font-display text-[26px] font-extrabold leading-none text-ink; }
+  .bk-summary dl > div { @apply px-5; }
+  .bk-summary-foot { @apply border-t border-line px-5 py-4 text-[15px] text-ink-muted; }
+
+  /* ---------- Footer ---------- */
+  .footer-name { @apply font-display font-extrabold text-balance; padding-block: 3.5rem 2rem; font-size: clamp(2.9rem, 8.6vw, 6.5rem); line-height: 0.95; overflow-wrap: break-word; }
+  .footer-line { height: 3px; background: #fff; }
+  .footer-boxes { position: relative; }
+  .footer-box { padding-block: 1.5rem; font-size: 17px; }
+  .footer-box + .footer-box { border-top: 3px solid #fff; }
+  .footer-link { @apply flex min-h-[44px] items-center underline-offset-4 hover:underline; }
+  @media (min-width: 768px) {
+    .footer-name { padding-block: 6rem 2.5rem; }
+    .footer-boxes { display: grid; grid-template-columns: 1fr 1fr; }
+    .footer-box { padding-block: 1.75rem 2.5rem; padding-right: 2.5rem; }
+    .footer-box + .footer-box { border-top: 0; border-left: 3px solid #fff; padding-left: 2.5rem; padding-right: 0; }
+  }
+}
+
+/* Numbers, minutes, prices and times line up. */
+.tnum { font-variant-numeric: tabular-nums; }
