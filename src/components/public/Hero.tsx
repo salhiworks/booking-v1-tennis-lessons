@@ -65,7 +65,7 @@ export function Hero() {
                   href={mapsHref(address)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[44px] items-center break-words underline decoration-control underline-offset-4 hover:text-ink hover:decoration-ink"
+                  className="inline-flex min-h-[44px] items-center text-balance break-words underline decoration-control underline-offset-4 hover:text-ink hover:decoration-ink"
                 >
                   <span>
                     {address}
