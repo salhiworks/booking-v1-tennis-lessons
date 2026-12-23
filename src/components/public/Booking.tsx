@@ -282,7 +282,7 @@ export function Booking() {
                         >
                           {complete ? <Check size={14} strokeWidth={3} /> : n}
                         </span>
-                        <span className={`text-[14px] ${current ? 'font-semibold text-ink' : 'text-ink-muted'}`}>
+                        <span className="bk-step-label">
                           {label}
                           {current && <span className="sr-only"> (current step)</span>}
                           {complete && <span className="sr-only"> (done, go back to change)</span>}

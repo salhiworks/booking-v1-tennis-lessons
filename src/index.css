@@ -92,7 +92,7 @@ html.dash {
   .skeleton { @apply animate-pulse bg-band; }
 
   .btn-big { @apply h-[56px] px-8 text-[18px]; }
-  .title-xl { font-size: clamp(3.25rem, 15cqw, 6rem); font-size: clamp(3.25rem, 8.6vw, 6.5rem); line-height: 0.95; }
+  .title-xl { font-size: clamp(3.25rem, 8.6vw, 6.5rem); line-height: 0.95; }
 
   /* ---------- First screen ----------
      --line-x is where the headline's "T" has its stem; --photo-line is where the sideline is in the photo
@@ -104,9 +104,10 @@ html.dash {
     --line-x: calc(var(--edge) + 0.19 * var(--h1));
     --photo-line: 0.121;
     --photo-w: max(calc((100cqw - var(--line-x)) / (1 - var(--photo-line))), calc(var(--line-x) / var(--photo-line)));
+    --chalk: calc(0.0062 * var(--photo-w));
     --gap: 1.75rem;
   }
-  .hero-photo { @apply relative overflow-hidden bg-court; height: clamp(15rem, 38vh, 19.5rem); }
+  .hero-photo { @apply relative overflow-hidden bg-court; height: min(clamp(15rem, 38vh, 19.5rem), calc(0.69 * var(--photo-w))); }
   .hero-photo img {
     position: absolute;
     max-width: none;
@@ -115,28 +116,29 @@ html.dash {
     left: calc(var(--line-x) - var(--photo-line) * var(--photo-w));
     top: 0;
   }
-  .hero-copy { position: relative; padding-top: var(--gap); padding-bottom: 3.5rem; }
+  .hero-copy { padding-top: var(--gap); padding-bottom: 3.5rem; }
   /* The sideline crosses from the photo to the letter: white on clay, then clay on white. */
-  .hero-copy::before {
+  .hero-title::before {
     content: '';
     position: absolute;
-    top: 0;
-    left: calc(var(--edge) + 0.19 * var(--h1) - 0.002 * var(--photo-w));
-    width: calc(0.004 * var(--photo-w));
-    height: calc(var(--gap) + 0.05 * var(--h1));
+    top: calc(-1 * var(--gap));
+    left: calc(0.19em - var(--chalk) / 2);
+    width: var(--chalk);
+    height: calc(var(--gap) + 0.05em);
     background: rgb(var(--primary));
   }
-  .hero-title { font-size: var(--h1); line-height: 0.92; white-space: nowrap; }
+  .hero-title { position: relative; font-size: var(--h1); line-height: 0.92; white-space: nowrap; }
   .hero-side { @apply mt-6 max-w-[34rem]; }
   @media (min-width: 640px) {
     .hero-in { --edge: 1.5rem; --h1: min(calc((100cqw - 2 * var(--edge)) / 5.6), 8.5rem); }
-    .hero-photo { height: clamp(20rem, 42vh, 27rem); }
+    .hero-photo { height: min(clamp(20rem, 42vh, 27rem), calc(0.69 * var(--photo-w))); }
   }
   @media (min-width: 1024px) {
     .hero-in {
       --edge: max(3rem, calc((100cqw - 84rem) / 2 + 3rem));
       --h1: calc((100cqw - 2 * var(--edge) - 24rem) / 5.6);
       --photo-line: 0.2225;
+      --chalk: calc(0.004 * var(--photo-w));
       --gap: 2.25rem;
     }
     .hero-photo { height: clamp(18rem, 47vh, 36rem); }
@@ -213,7 +215,7 @@ html.dash {
 
   /* Tablets: the whole court with its doubles alleys, still upright. */
   @media (min-width: 640px) and (max-width: 1199.98px) {
-    .court-stack { max-width: 38rem; }
+    .court-head, .court-stack { width: 100%; max-width: 38rem; margin-inline: auto; }
     .court { --ft: calc(100cqw / 36); grid-template-columns: minmax(0, 4.5fr) minmax(0, 13.5fr) minmax(0, 13.5fr) minmax(0, 4.5fr); }
     .back-a { grid-area: 1 / 2 / 2 / 4; }
     .box-1 { grid-area: 2 / 2; }
@@ -235,8 +237,8 @@ html.dash {
   }
   @media (min-width: 1024px) and (max-width: 1199.98px) {
     .court-section { display: grid; grid-template-columns: minmax(0, 1fr) 34rem; column-gap: 3rem; }
-    .court-head { position: sticky; top: 7rem; align-self: start; }
-    .court-stack { margin-top: 0; }
+    .court-head { position: sticky; top: 7rem; align-self: start; margin-inline: 0; }
+    .court-stack { margin: 0; }
   }
 
   /* Desktops: the court lies on its side, 78 feet across. */
@@ -280,8 +282,11 @@ html.dash {
   }
 
   /* ---------- Your first lesson ---------- */
+  .first p, .lesson-text, .hero-side p { text-wrap: pretty; }
+  .baseline-step h3, .lesson-name, .bk-step-title { text-wrap: balance; }
   .first { @apply pb-20 pt-16 lg:pb-28 lg:pt-28; }
   .first-title { max-width: 6em; }
+  .first { --out: max(3rem, calc((100vw - 84rem) / 2 + 3rem)); }
   .first-photo { @apply mt-8 h-auto w-full bg-court; aspect-ratio: 1100 / 685; object-fit: cover; }
   .baseline { position: relative; border-left: 6px solid rgb(var(--primary)); padding: 2rem 0 0.25rem; }
   .baseline-step { position: relative; padding: 0 0 1.75rem 1.75rem; }
@@ -294,9 +299,11 @@ html.dash {
     .first-note { @apply mt-10; }
   }
   @media (min-width: 1024px) {
-    .first-top { display: grid; grid-template-columns: minmax(0, 1fr) 62%; align-items: end; }
+    /* The photo and the baseline under it run off the right edge of the page. */
+    .first-top { display: grid; grid-template-columns: minmax(0, 1fr) 64.5%; align-items: end; }
     .first-title { padding-bottom: 2.5rem; }
-    .first-photo { margin-top: 0; }
+    .first-photo { margin-top: 0; width: calc(100% + var(--out)); max-width: none; aspect-ratio: 1.72; }
+    .baseline::after { content: ''; position: absolute; top: -6px; left: 100%; width: var(--out); height: 6px; background: rgb(var(--primary)); }
   }
 
   /* ---------- Hours and location ---------- */
@@ -305,6 +312,7 @@ html.dash {
   .board th, .board td { @apply text-left align-baseline font-normal; padding: 0.7rem 0; }
   .board th:first-child { padding-left: 1rem; }
   .board td:last-child, .board thead th:last-child { padding-right: 1rem; }
+  .board td { padding-left: 0.6rem; }
   .board td, .board thead th:not(:first-child) { text-align: right; }
   .board thead th { font-size: 15px; font-weight: 500; color: #D8CFC7; padding-top: 1rem; padding-bottom: 0.6rem; }
   .board tbody tr { border-top: 1px solid rgb(255 255 255 / 0.2); }
@@ -316,6 +324,13 @@ html.dash {
   .board-ampm { font-size: 14px; font-weight: 600; }
   .board-closed { font-size: 17px; font-weight: 500; color: #D8CFC7; }
   .is-today .board-closed { color: #fff; }
+  @media (max-width: 374.98px) {
+    .board th:first-child { padding-left: 0.75rem; }
+    .board td:last-child, .board thead th:last-child { padding-right: 0.75rem; }
+    .board-day { font-size: 1.3rem; }
+    .board-today { display: block; margin-left: 0; }
+    .board-num { font-size: 1.55rem; }
+  }
   .location-photo { @apply hidden h-auto w-full bg-court; object-fit: cover; }
   .location-address { @apply font-display text-[30px] font-extrabold leading-[1.05] text-balance; overflow-wrap: break-word; }
   @media (min-width: 640px) {
@@ -340,20 +355,23 @@ html.dash {
   .bk-pad { @apply py-16 lg:py-28; }
   .bk-title { font-size: clamp(3.25rem, 8.6vw, 6.5rem); line-height: 0.95; }
   .bk-intro { @apply mt-5 text-[18px] text-ink-muted; }
-  .bk-card { @apply border-[3px] border-ink bg-paper p-4 sm:p-8; }
-  .bk-steps { @apply -mx-4 -mt-4 mb-7 grid grid-cols-3 border-b-[3px] border-ink sm:-mx-8 sm:-mt-8 sm:mb-8; }
-  .bk-step + .bk-step { @apply border-l-[3px] border-ink; }
-  .bk-step.is-current { @apply bg-primary-tint; }
+  .bk-card { @apply border-[3px] border-primary bg-paper p-4 sm:p-8; }
+  .bk-steps { @apply -mx-4 -mt-4 mb-7 grid grid-cols-3 border-b-[3px] border-primary sm:-mx-8 sm:-mt-8 sm:mb-8; }
+  .bk-step + .bk-step { @apply border-l-[3px] border-primary; }
+  .bk-step.is-current { @apply bg-primary; }
+  .bk-step-label { @apply text-[15px] text-ink-muted sm:text-[16px]; }
+  .bk-step.is-current .bk-step-label { @apply font-semibold text-on-primary; }
   .bk-step-in { @apply flex min-h-[60px] flex-row items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5; }
-  .bk-step-no { @apply flex h-7 w-5 shrink-0 items-center justify-start font-display text-[26px] font-extrabold leading-none text-ink-muted; }
-  .bk-step.is-current .bk-step-no { @apply text-primary; }
+  .bk-step-no { @apply flex h-7 w-4 shrink-0 items-center justify-start font-display text-[26px] font-extrabold leading-none text-ink-muted; }
+  .bk-step.is-current .bk-step-no { @apply text-on-primary; }
   .bk-step-no.is-done { @apply text-ok-ink; }
   .bk-step-title { @apply text-[32px] sm:text-[38px]; }
   .bk-choices { @apply mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2; }
-  .bk-choice { @apply grid min-h-[92px] grid-cols-[minmax(0,1fr)_auto] items-start gap-3 border border-control bg-paper p-4 text-left transition-colors duration-150 hover:border-focus hover:bg-primary-tint; }
+  .bk-choice { @apply grid min-h-[84px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border border-control bg-paper p-4 text-left transition-colors duration-150 hover:border-focus hover:bg-primary-tint; }
   .bk-choice > :first-child { display: none; }
-  .bk-choice-name { @apply font-display text-[24px] font-extrabold leading-[1.05]; }
-  .bk-radio { @apply mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-control bg-paper; }
+  .bk-choice-name { @apply font-display text-[25px] font-extrabold leading-[1.05]; }
+  .bk-choice-name + span { font-size: 16px; }
+  .bk-radio { @apply flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-control bg-paper; }
   .bk-radio.is-on { @apply border-focus; }
   .bk-radio.is-on::after { content: ''; @apply h-3 w-3 rounded-full bg-focus; }
   .bk-day { @apply flex min-h-[84px] w-[68px] shrink-0 snap-start flex-col items-center justify-center border border-control bg-paper text-center text-ink transition-colors duration-150 hover:border-focus; }
@@ -364,25 +382,27 @@ html.dash {
     box-shadow: inset 0 0 0 1px rgb(var(--focus));
   }
   .bk-ok { @apply flex h-14 w-14 items-center justify-center bg-ok-soft text-ok-ink; }
-  .bk-receipt { @apply mt-7 grid grid-cols-1 gap-x-8 gap-y-4 border-y-[3px] border-ink py-6 sm:grid-cols-2; }
+  .bk-receipt { @apply mt-7 grid grid-cols-1 gap-x-8 gap-y-4 border-y-[3px] border-primary py-6 sm:grid-cols-2; }
   /* The summary is a small scoreboard: its own dark surface, so the text tokens are switched here. */
   .bk-summary { --ink: 255 255 255; --ink-muted: 216 207 199; --line: 78 73 68; background: rgb(var(--board)); color: #fff; }
   .bk-summary-head { @apply px-5 pb-3 pt-4 font-display text-[26px] font-extrabold leading-none text-ink; }
   .bk-summary dl > div { @apply px-5; }
   .bk-summary-foot { @apply border-t border-line px-5 py-4 text-[15px] text-ink-muted; }
 
-  /* ---------- Footer ---------- */
+  /* ---------- Footer ----------
+     The service line across the page, and the centre line from it down to the bottom edge: the mark, full size. */
   .footer-name { @apply font-display font-extrabold text-balance; padding-block: 3.5rem 2rem; font-size: clamp(2.9rem, 8.6vw, 6.5rem); line-height: 0.95; overflow-wrap: break-word; }
   .footer-line { height: 3px; background: #fff; }
-  .footer-boxes { position: relative; }
-  .footer-box { padding-block: 1.5rem; font-size: 17px; }
+  .footer-box { display: flex; flex-direction: column; padding-block: 1.5rem; font-size: 17px; }
   .footer-box + .footer-box { border-top: 3px solid #fff; }
   .footer-link { @apply flex min-h-[44px] items-center underline-offset-4 hover:underline; }
+  .footer-end { margin-top: auto; padding-top: 1.5rem; font-size: 15px; }
   @media (min-width: 768px) {
     .footer-name { padding-block: 6rem 2.5rem; }
     .footer-boxes { display: grid; grid-template-columns: 1fr 1fr; }
-    .footer-box { padding-block: 1.75rem 2.5rem; padding-right: 2.5rem; }
+    .footer-box { padding-block: 1.75rem 1.5rem; padding-right: 2.5rem; }
     .footer-box + .footer-box { border-top: 0; border-left: 3px solid #fff; padding-left: 2.5rem; padding-right: 0; }
+    .footer-end { padding-top: 4rem; }
   }
 }
 

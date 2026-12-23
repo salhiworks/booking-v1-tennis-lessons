@@ -34,6 +34,9 @@ export function Footer() {
               {email}
             </a>
           )}
+          <p className="footer-end">
+            © {new Date().getFullYear()} {name || SITE.fallbackName}
+          </p>
         </div>
         <div className="footer-box">
           <ul>
@@ -43,15 +46,12 @@ export function Footer() {
               </li>
             ))}
           </ul>
+          <p className="footer-end">
+            <Link to="/admin" className="-my-2.5 inline-flex min-h-[44px] items-center underline-offset-4 hover:underline">
+              Owner sign-in
+            </Link>
+          </p>
         </div>
-      </div>
-      <div className="wrap flex flex-wrap items-center justify-between gap-x-6 pb-6 pt-10 text-[15px]">
-        <p>
-          © {new Date().getFullYear()} {name || SITE.fallbackName}
-        </p>
-        <Link to="/admin" className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline">
-          Owner sign-in
-        </Link>
       </div>
     </footer>
   )

@@ -59,7 +59,7 @@ export function Hero() {
               Book a lesson
             </a>
             <div className="mt-4 text-[16px] text-ink-muted">
-              {status && <p>{status}</p>}
+              {status && <p className="text-balance">{status}</p>}
               {address && (
                 <a
                   href={mapsHref(address)}
